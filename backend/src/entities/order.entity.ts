@@ -60,4 +60,12 @@ export class Order {
 
   @Property({ onCreate: () => new Date(), onUpdate: () => new Date() })
   updatedAt = new Date();
+
+  @Property({
+    type: 'decimal',
+    precision: 15,
+    scale: 2,
+    default: '0.00',
+  })
+  totalPremium!: string;
 }

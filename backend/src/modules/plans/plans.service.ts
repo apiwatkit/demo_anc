@@ -1,12 +1,7 @@
-
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/core';
 
-import {
-  InsurancePlan,
-  PlanCoverage,
-  PlanPremium,
-} from '@/entities';
+import { InsurancePlan, PlanCoverage, PlanPremium } from '@/entities';
 
 import { PlanQueryDto } from './dto/plan-query.dto';
 
@@ -15,14 +10,7 @@ export class PlansService {
   constructor(private readonly em: EntityManager) {}
 
   async findAll(query: PlanQueryDto) {
-    const {
-      category,
-      insurer,
-      coverage,
-      age,
-      per_page = 10,
-      page = 1,
-    } = query;
+    const { category, insurer, coverage, age, per_page = 10, page = 1 } = query;
 
     const now = new Date();
     const offset = (page - 1) * per_page;
@@ -70,30 +58,26 @@ export class PlansService {
     let premiumPlanIds: number[] | undefined;
 
     if (age !== undefined) {
-      const premiums = await this.em.find(PlanPremium, {
-        minAge: { $lte: age },
-        maxAge: { $gte: age },
-        $and: [
-          {
-            $or: [
-              { effectiveFrom: null },
-              { effectiveFrom: { $lte: now } },
-            ],
-          },
-          {
-            $or: [
-              { effectiveTo: null },
-              { effectiveTo: { $gte: now } },
-            ],
-          },
-        ],
-      }, {
-        fields: ['plan'],
-      });
+      const premiums = await this.em.find(
+        PlanPremium,
+        {
+          minAge: { $lte: age },
+          maxAge: { $gte: age },
+          $and: [
+            {
+              $or: [{ effectiveFrom: null }, { effectiveFrom: { $lte: now } }],
+            },
+            {
+              $or: [{ effectiveTo: null }, { effectiveTo: { $gte: now } }],
+            },
+          ],
+        },
+        {
+          fields: ['plan'],
+        },
+      );
 
-      premiumPlanIds = [
-        ...new Set(premiums.map((item) => item.plan.id)),
-      ];
+      premiumPlanIds = [...new Set(premiums.map((item) => item.plan.id))];
 
       if (premiumPlanIds.length === 0) {
         return this.emptyResult(page, per_page);
@@ -134,42 +118,29 @@ export class PlansService {
     }
 
     // 4. ดึงข้อมูลพร้อม Pagination
-    const [plans, total] = await this.em.findAndCount(
-      InsurancePlan,
-      where,
-      {
-        populate: [
-          'insurer',
-          'category',
-          'coverages.coverage',
-          'premiums',
-        ],
-        limit: per_page,
-        offset,
-        orderBy: {
-          id: 'DESC',
-        },
+    const [plans, total] = await this.em.findAndCount(InsurancePlan, where, {
+      populate: ['insurer', 'category', 'coverages.coverage', 'premiums'],
+      limit: per_page,
+      offset,
+      orderBy: {
+        id: 'DESC',
       },
-    );
+    });
 
     // 5. จัดรูปแบบ Response
     const data = plans.map((plan) => {
-      const validPremiums = plan.premiums
-        .getItems()
-        .filter((premium) => {
-          if (age !== undefined) {
-            return (
-              premium.minAge <= age &&
-              premium.maxAge >= age &&
-              (!premium.effectiveFrom ||
-                premium.effectiveFrom <= now) &&
-              (!premium.effectiveTo ||
-                premium.effectiveTo >= now)
-            );
-          }
+      const validPremiums = plan.premiums.getItems().filter((premium) => {
+        if (age !== undefined) {
+          return (
+            premium.minAge <= age &&
+            premium.maxAge >= age &&
+            (!premium.effectiveFrom || premium.effectiveFrom <= now) &&
+            (!premium.effectiveTo || premium.effectiveTo >= now)
+          );
+        }
 
-          return true;
-        });
+        return true;
+      });
 
       return {
         id: plan.id,
@@ -220,6 +191,59 @@ export class PlansService {
         current_page: page,
         last_page: 0,
       },
+    };
+  }
+
+  async getFilters() {
+    // ดึงแผนประกันที่เปิดใช้งาน
+    const plans = await this.em.find(
+      InsurancePlan,
+      { isActive: true },
+      {
+        populate: ['category', 'insurer'],
+      },
+    );
+
+    // รวบรวมประเภทประกันและบริษัทประกันแบบไม่ซ้ำ
+    const categories = new Map<number, any>();
+    const insurers = new Map<number, any>();
+
+    for (const plan of plans) {
+      categories.set(plan.category.id, {
+        id: plan.category.id,
+        name: plan.category.name,
+      });
+
+      insurers.set(plan.insurer.id, {
+        id: plan.insurer.id,
+        name: plan.insurer.name,
+      });
+    }
+
+    // ดึง Coverage ของแผนที่เปิดใช้งาน
+    const planCoverages = await this.em.find(
+      PlanCoverage,
+      {
+        plan: { isActive: true },
+      },
+      {
+        populate: ['coverage'],
+      },
+    );
+
+    const coverages = new Map<number, any>();
+
+    for (const item of planCoverages) {
+      coverages.set(item.coverage.id, {
+        id: item.coverage.id,
+        name: item.coverage.name,
+      });
+    }
+
+    return {
+      categories: [...categories.values()],
+      insurers: [...insurers.values()],
+      coverages: [...coverages.values()],
     };
   }
 }
