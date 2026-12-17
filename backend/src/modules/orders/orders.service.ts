@@ -346,6 +346,7 @@ export class OrdersService {
 
       // Update total premium
       order.totalPremium = this.formatMoney(orderTotal);
+      order.status = OrderStatus.PAID;
       order.paidAt = orderedAt;
 
       await tx.flush();
