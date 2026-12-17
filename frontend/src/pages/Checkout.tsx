@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Plus, ShieldCheck, Trash2, Users } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Users, Loader2 } from "lucide-react";
 
 import { useCart } from "../contexts/CartContext";
 import Footer from "../components/layout/Footer";
 import Header from "../components/layout/Header";
+
+import { createOrder } from "../services/ordersApi";
+import type { CreateOrderRequest } from "../types/order";
 
 interface BuyerForm {
   nationalId: string;
@@ -40,6 +43,9 @@ export default function Checkout() {
 
   const [insuredByPlan, setInsuredByPlan] = useState<InsuredByPlan>({});
 
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
   const handleBuyerChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
@@ -51,7 +57,7 @@ export default function Checkout() {
     }));
   };
 
-  // เพิ่มผู้เอาประกันให้แต่ละแผน
+  // เพิ่มผู้เอาประกัน
   const addInsured = (planId: number) => {
     setInsuredByPlan((prev) => ({
       ...prev,
@@ -91,19 +97,85 @@ export default function Checkout() {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // ส่งคำสั่งซื้อ
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (submitting) return;
+
+    setErrorMessage("");
 
     if (cartItems.length === 0) {
       alert("กรุณาเลือกแผนประกันก่อน");
       navigate("/");
       return;
     }
+
+    // ตรวจสอบผู้เอาประกันแต่ละแผน
+    const hasEmptyInsured = cartItems.some(
+      (plan) => (insuredByPlan[plan.id] ?? []).length === 0,
+    );
+
+    if (hasEmptyInsured) {
+      setErrorMessage("กรุณาเพิ่มผู้เอาประกันอย่างน้อย 1 คนในทุกแผนประกัน");
+      return;
+    }
+
+    // ตรวจสอบเลขบัตรประชาชน
+    const allInsured = cartItems.flatMap(
+      (plan) => insuredByPlan[plan.id] ?? [],
+    );
+
+    const invalidNationalId = allInsured.some(
+      (person) => !/^\d{13}$/.test(person.nationalId),
+    );
+
+    if (invalidNationalId) {
+      setErrorMessage("กรุณากรอกเลขบัตรประชาชนของผู้เอาประกันให้ครบ 13 หลัก");
+      return;
+    }
+
+    const payload: CreateOrderRequest = {
+      buyerFirstName: buyer.firstName,
+      buyerLastName: buyer.lastName,
+      email: buyer.email,
+      phone: buyer.phone,
+      shippingAddress: buyer.address,
+
+      items: cartItems.map((plan) => ({
+        planId: plan.id,
+        insuredPersons: (insuredByPlan[plan.id] ?? []).map((person) => ({
+          firstName: person.firstName,
+          lastName: person.lastName,
+          dateOfBirth: person.birthDate,
+          nationalId: person.nationalId,
+        })),
+      })),
+    };
+
+    try {
+      setSubmitting(true);
+
+      const order = await createOrder(payload);
+
+      navigate("/order-summary", {
+        state: { order },
+      });
+    } catch (error) {
+      console.error("Create order error:", error);
+
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "เกิดข้อผิดพลาดในการสร้างคำสั่งซื้อ",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Header */}
       <Header currentStep={2} />
 
       <main className="mx-auto max-w-5xl px-4 py-8">
@@ -134,10 +206,18 @@ export default function Checkout() {
                 <label className="mb-2 block text-sm font-medium">
                   เลขบัตรประชาชน
                 </label>
+
                 <input
                   name="nationalId"
                   value={buyer.nationalId}
-                  onChange={handleBuyerChange}
+                  onChange={(e) =>
+                    setBuyer((prev) => ({
+                      ...prev,
+                      nationalId: e.target.value
+                        .replace(/\D/g, "")
+                        .slice(0, 13),
+                    }))
+                  }
                   maxLength={13}
                   required
                   className="w-full rounded-xl border px-4 py-3 text-sm"
@@ -147,6 +227,7 @@ export default function Checkout() {
 
               <div>
                 <label className="mb-2 block text-sm font-medium">ชื่อ</label>
+
                 <input
                   name="firstName"
                   value={buyer.firstName}
@@ -160,6 +241,7 @@ export default function Checkout() {
                 <label className="mb-2 block text-sm font-medium">
                   นามสกุล
                 </label>
+
                 <input
                   name="lastName"
                   value={buyer.lastName}
@@ -171,6 +253,7 @@ export default function Checkout() {
 
               <div>
                 <label className="mb-2 block text-sm font-medium">Email</label>
+
                 <input
                   type="email"
                   name="email"
@@ -185,6 +268,7 @@ export default function Checkout() {
                 <label className="mb-2 block text-sm font-medium">
                   เบอร์โทรศัพท์
                 </label>
+
                 <input
                   name="phone"
                   value={buyer.phone}
@@ -198,6 +282,7 @@ export default function Checkout() {
                 <label className="mb-2 block text-sm font-medium">
                   ที่อยู่จัดส่งเอกสารกรมธรรม์
                 </label>
+
                 <textarea
                   name="address"
                   value={buyer.address}
@@ -241,7 +326,6 @@ export default function Checkout() {
                       key={plan.id}
                       className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
                     >
-                      {/* Plan Header */}
                       <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-slate-50 p-5">
                         <div>
                           <p className="text-xs font-semibold text-brand-600">
@@ -261,6 +345,7 @@ export default function Checkout() {
                           type="button"
                           onClick={() => {
                             removeFromCart(plan.id);
+
                             setInsuredByPlan((prev) => {
                               const next = { ...prev };
                               delete next[plan.id];
@@ -274,12 +359,12 @@ export default function Checkout() {
                         </button>
                       </div>
 
-                      {/* Insured List */}
                       <div className="p-5">
                         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                           <div>
                             <div className="flex items-center gap-2">
                               <Users size={18} className="text-brand-600" />
+
                               <h4 className="font-semibold text-slate-800">
                                 ผู้เอาประกัน
                               </h4>
@@ -439,14 +524,31 @@ export default function Checkout() {
             )}
           </section>
 
+          {/* Error Message */}
+          {errorMessage && (
+            <div
+              role="alert"
+              className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
+              {errorMessage}
+            </div>
+          )}
+
           {/* Submit */}
           <div className="flex justify-end">
             <button
               type="submit"
-              disabled={cartItems.length === 0}
-              className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={cartItems.length === 0 || submitting}
+              className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              ยืนยันข้อมูลและดำเนินการต่อ
+              {submitting ? (
+                <>
+                  <Loader2 size={17} className="animate-spin" />
+                  กำลังบันทึกคำสั่งซื้อ...
+                </>
+              ) : (
+                "ยืนยันข้อมูลและดำเนินการต่อ"
+              )}
             </button>
           </div>
         </form>
