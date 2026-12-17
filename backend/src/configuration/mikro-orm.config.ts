@@ -12,7 +12,6 @@ import { Order } from '../entities/order.entity';
 import { OrderItem } from '../entities/order-item.entity';
 import { Insured } from '../entities/insured.entity';
 import { InsuredPerson } from '../entities/insured-person.entity';
-import { OrderStatusHistory } from '../entities/order-status-history.entity';
 import configuration from '.';
 import { Migrator } from '@mikro-orm/migrations';
 import { SeedManager } from '@mikro-orm/seeder';
@@ -33,7 +32,6 @@ export default defineConfig({
     OrderItem,
     Insured,
     InsuredPerson,
-    OrderStatusHistory,
   ],
 
   namingStrategy: UnderscoreNamingStrategy,

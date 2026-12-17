@@ -7,7 +7,7 @@ import {
 } from '@mikro-orm/decorators/legacy';
 import { Collection, OptionalProps } from '@mikro-orm/core';
 import { OrderStatus } from '../enums';
-import { OrderItem, OrderStatusHistory } from '.';
+import { OrderItem } from '.';
 
 @Entity({ tableName: 'orders' })
 export class Order {
@@ -51,9 +51,6 @@ export class Order {
   // Relations
   @OneToMany(() => OrderItem, (item) => item.order)
   items = new Collection<OrderItem>(this);
-
-  @OneToMany(() => OrderStatusHistory, (history) => history.order)
-  statusHistories = new Collection<OrderStatusHistory>(this);
 
   @Property({ onCreate: () => new Date() })
   createdAt = new Date();
