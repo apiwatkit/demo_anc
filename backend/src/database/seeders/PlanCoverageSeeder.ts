@@ -16,91 +16,200 @@ export class PlanCoverageSeeder extends Seeder {
       coverages.map((coverage) => [coverage.name, coverage]),
     );
 
-    const planCoverages = [
-      // MOTOR-001: ประกันภัยรถยนต์ชั้น 1
-      {
-        planCode: 'MOTOR-001',
-        coverageName: 'เสียชีวิตจากอุบัติเหตุ',
-        sumInsured: '500000.00',
-      },
-      {
-        planCode: 'MOTOR-001',
-        coverageName: 'ค่ารักษาพยาบาลจากอุบัติเหตุ',
-        sumInsured: '100000.00',
-      },
-      {
-        planCode: 'MOTOR-001',
-        coverageName: 'ทุพพลภาพถาวร',
-        sumInsured: '500000.00',
-      },
+    type CoverageAssignment = {
+      planCode: string;
+      coverageName: string;
+      sumInsured: string;
+    };
 
-      // MOTOR-002: ประกันภัยรถยนต์ชั้น 2+
-      {
-        planCode: 'MOTOR-002',
-        coverageName: 'เสียชีวิตจากอุบัติเหตุ',
-        sumInsured: '500000.00',
-      },
-      {
-        planCode: 'MOTOR-002',
-        coverageName: 'ค่ารักษาพยาบาลจากอุบัติเหตุ',
-        sumInsured: '100000.00',
-      },
+    const assignments: CoverageAssignment[] = [];
 
-      // HEALTH-001: ประกันสุขภาพเหมาจ่าย
+    const add = (
+      planCode: string,
+      coverageName: string,
+      sumInsured: string,
+    ) => {
+      assignments.push({
+        planCode,
+        coverageName,
+        sumInsured,
+      });
+    };
+
+    // ==========================================
+    // MOTOR: ประกันภัยรถยนต์ (16 Plans)
+    // ==========================================
+
+    const motorPlans = [
+      'MOTOR-001',
+      'MOTOR-002',
+      'MOTOR-003',
+      'MOTOR-004',
+      'MOTOR-005',
+      'MOTOR-006',
+      'MOTOR-007',
+      'MOTOR-008',
+      'MOTOR-009',
+      'MOTOR-010',
+      'MOTOR-011',
+      'MOTOR-012',
+      'MOTOR-013',
+      'MOTOR-014',
+      'MOTOR-015',
+      'MOTOR-016',
+    ];
+
+    for (const planCode of motorPlans) {
+      add(planCode, 'เสียชีวิตจากอุบัติเหตุ', '500000.00');
+      add(planCode, 'ค่ารักษาพยาบาลจากอุบัติเหตุ', '100000.00');
+      add(planCode, 'ทุพพลภาพถาวร', '500000.00');
+    }
+
+    // ==========================================
+    // HEALTH: ประกันสุขภาพ (12 Plans)
+    // ==========================================
+
+    const healthPlans = [
       {
         planCode: 'HEALTH-001',
-        coverageName: 'ค่ารักษาพยาบาลผู้ป่วยใน',
-        sumInsured: '1000000.00',
+        inpatient: '1000000.00',
+        room: '5000.00',
+        death: '100000.00',
       },
-      {
-        planCode: 'HEALTH-001',
-        coverageName: 'ค่าห้องพักโรงพยาบาล',
-        sumInsured: '5000.00',
-      },
-      {
-        planCode: 'HEALTH-001',
-        coverageName: 'เสียชีวิตทุกกรณี',
-        sumInsured: '100000.00',
-      },
-
-      // HEALTH-002: ประกันสุขภาพผู้ป่วยใน
       {
         planCode: 'HEALTH-002',
-        coverageName: 'ค่ารักษาพยาบาลผู้ป่วยใน',
-        sumInsured: '500000.00',
-      },
-      {
-        planCode: 'HEALTH-002',
-        coverageName: 'ค่าห้องพักโรงพยาบาล',
-        sumInsured: '3000.00',
-      },
-
-      // HEALTH-003: ประกันสุขภาพครอบครัว
-      {
-        planCode: 'HEALTH-003',
-        coverageName: 'ค่ารักษาพยาบาลผู้ป่วยใน',
-        sumInsured: '2000000.00',
+        inpatient: '500000.00',
+        room: '3000.00',
+        death: '50000.00',
       },
       {
         planCode: 'HEALTH-003',
-        coverageName: 'ค่าห้องพักโรงพยาบาล',
-        sumInsured: '6000.00',
-      },
-
-      // HEALTH-004: ประกันสุขภาพแบบพื้นฐาน
-      {
-        planCode: 'HEALTH-004',
-        coverageName: 'ค่ารักษาพยาบาลผู้ป่วยใน',
-        sumInsured: '300000.00',
+        inpatient: '2000000.00',
+        room: '6000.00',
+        death: '200000.00',
       },
       {
         planCode: 'HEALTH-004',
-        coverageName: 'ค่าห้องพักโรงพยาบาล',
-        sumInsured: '2000.00',
+        inpatient: '300000.00',
+        room: '2000.00',
+        death: '50000.00',
+      },
+      {
+        planCode: 'HEALTH-005',
+        inpatient: '200000.00',
+        room: '1000.00',
+        death: '50000.00',
+      },
+      {
+        planCode: 'HEALTH-006',
+        inpatient: '500000.00',
+        room: '3000.00',
+        death: '100000.00',
+      },
+      {
+        planCode: 'HEALTH-007',
+        inpatient: '500000.00',
+        room: '2500.00',
+        death: '100000.00',
+      },
+      {
+        planCode: 'HEALTH-008',
+        inpatient: '1000000.00',
+        room: '4000.00',
+        death: '200000.00',
+      },
+      {
+        planCode: 'HEALTH-009',
+        inpatient: '800000.00',
+        room: '3500.00',
+        death: '100000.00',
+      },
+      {
+        planCode: 'HEALTH-010',
+        inpatient: '1000000.00',
+        room: '4000.00',
+        death: '150000.00',
+      },
+      {
+        planCode: 'HEALTH-011',
+        inpatient: '2000000.00',
+        room: '6000.00',
+        death: '200000.00',
+      },
+      {
+        planCode: 'HEALTH-012',
+        inpatient: '300000.00',
+        room: '2000.00',
+        death: '50000.00',
       },
     ];
 
-    for (const item of planCoverages) {
+    for (const plan of healthPlans) {
+      add(plan.planCode, 'ค่ารักษาพยาบาลผู้ป่วยใน', plan.inpatient);
+
+      add(plan.planCode, 'ค่าห้องพักโรงพยาบาล', plan.room);
+
+      add(plan.planCode, 'เสียชีวิตทุกกรณี', plan.death);
+    }
+
+    // ==========================================
+    // LIFE: ประกันชีวิต (8 Plans)
+    // ==========================================
+
+    const lifePlans = [
+      {
+        planCode: 'LIFE-001',
+        death: '2000000.00',
+        disability: '2000000.00',
+      },
+      {
+        planCode: 'LIFE-002',
+        death: '1000000.00',
+        disability: '1000000.00',
+      },
+      {
+        planCode: 'LIFE-003',
+        death: '1500000.00',
+        disability: '1500000.00',
+      },
+      {
+        planCode: 'LIFE-004',
+        death: '2000000.00',
+        disability: '2000000.00',
+      },
+      {
+        planCode: 'LIFE-005',
+        death: '1000000.00',
+        disability: '1000000.00',
+      },
+      {
+        planCode: 'LIFE-006',
+        death: '500000.00',
+        disability: '300000.00',
+      },
+      {
+        planCode: 'LIFE-007',
+        death: '1000000.00',
+        disability: '1000000.00',
+      },
+      {
+        planCode: 'LIFE-008',
+        death: '1500000.00',
+        disability: '1000000.00',
+      },
+    ];
+
+    for (const plan of lifePlans) {
+      add(plan.planCode, 'เสียชีวิตทุกกรณี', plan.death);
+
+      add(plan.planCode, 'ทุพพลภาพถาวร', plan.disability);
+    }
+
+    // ==========================================
+    // CREATE PLAN COVERAGES
+    // ==========================================
+
+    for (const item of assignments) {
       const plan = planMap.get(item.planCode);
       const coverage = coverageMap.get(item.coverageName);
 
@@ -131,5 +240,9 @@ export class PlanCoverageSeeder extends Seeder {
     }
 
     await em.flush();
+
+    console.log(
+      `PlanCoverageSeeder completed: ${assignments.length} assignments checked.`,
+    );
   }
 }

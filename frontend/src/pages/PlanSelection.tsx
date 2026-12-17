@@ -3,10 +3,8 @@ import { useNavigate } from "react-router-dom";
 
 import {
   AlertCircle,
-  ArrowRight,
   ChevronLeft,
   ChevronRight,
-  HeartHandshake,
   Search,
   ShieldCheck,
 } from "lucide-react";
@@ -18,24 +16,44 @@ import CartSummary from "../components/CartSummary";
 import { useCart } from "../contexts/CartContext";
 import { getPlans, type PlanFilters } from "../services/plansApi";
 import type { Plan } from "../types/plan";
+
 import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
 
-const PAGE_SIZE = 10;
+interface FilterOption {
+  id: number;
+  name: string;
+}
+
+interface CoverageOption {
+  id: number;
+  name: string;
+}
 
 export default function PlanSelection() {
   const navigate = useNavigate();
 
+  // Plans
   const [plans, setPlans] = useState<Plan[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
-  const [page, setPage] = useState(1);
 
+  // Pagination
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  // Filters
   const [category, setCategory] = useState("");
   const [insurer, setInsurer] = useState("");
   const [selectedCoverages, setSelectedCoverages] = useState<string[]>([]);
   const [age, setAge] = useState("");
 
+  // Master Filter Options
+  const [categories, setCategories] = useState<FilterOption[]>([]);
+  const [insurers, setInsurers] = useState<FilterOption[]>([]);
+  const [coverages, setCoverages] = useState<CoverageOption[]>([]);
+
+  // UI State
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retryKey, setRetryKey] = useState(0);
@@ -43,13 +61,14 @@ export default function PlanSelection() {
   // Cart Context
   const { cartItems, addToCart, removeFromCart } = useCart();
 
+  // API Filters
   const filters: PlanFilters = {
     category,
     insurer,
     coverage: selectedCoverages,
     age,
     page,
-    limit: PAGE_SIZE,
+    limit: pageSize,
   };
 
   // Fetch Plans
@@ -64,6 +83,42 @@ export default function PlanSelection() {
         setPlans(result.items);
         setTotal(result.total);
         setTotalPages(Math.max(1, result.totalPages));
+
+        // Initialize Filter Options only once
+        // Keep filter options independent from filtered plans
+        if (
+          categories.length === 0 &&
+          insurers.length === 0 &&
+          coverages.length === 0 &&
+          result.items.length > 0
+        ) {
+          const allCategories = new Map<number, FilterOption>();
+          const allInsurers = new Map<number, FilterOption>();
+          const allCoverages = new Map<number, CoverageOption>();
+
+          result.items.forEach((plan) => {
+            allCategories.set(plan.category.id, {
+              id: plan.category.id,
+              name: plan.category.name,
+            });
+
+            allInsurers.set(plan.insurer.id, {
+              id: plan.insurer.id,
+              name: plan.insurer.name,
+            });
+
+            (plan.coverages ?? []).forEach((coverage) => {
+              allCoverages.set(coverage.id, {
+                id: coverage.id,
+                name: coverage.name,
+              });
+            });
+          });
+
+          setCategories(Array.from(allCategories.values()));
+          setInsurers(Array.from(allInsurers.values()));
+          setCoverages(Array.from(allCoverages.values()));
+        }
       })
       .catch((err: Error) => {
         if (err.name !== "AbortError") {
@@ -77,42 +132,7 @@ export default function PlanSelection() {
       });
 
     return () => controller.abort();
-  }, [category, insurer, selectedCoverages, age, page, retryKey]);
-
-  // Categories
-  const categories = useMemo(
-    () =>
-      Array.from(
-        new Map(plans.map((p) => [p.category.id, p.category])).values(),
-      ),
-    [plans],
-  );
-
-  // Insurers
-  const insurers = useMemo(
-    () =>
-      Array.from(new Map(plans.map((p) => [p.insurer.id, p.insurer])).values()),
-    [plans],
-  );
-
-  // Coverages
-  const coverages = useMemo(
-    () =>
-      Array.from(
-        new Map(
-          plans.flatMap((plan) =>
-            (plan.coverages ?? []).map((coverage) => [
-              coverage.id,
-              {
-                id: coverage.id,
-                name: coverage.name,
-              },
-            ]),
-          ),
-        ).values(),
-      ),
-    [plans],
-  );
+  }, [category, insurer, selectedCoverages, age, page, pageSize, retryKey]);
 
   // Filter Handlers
   const changeFilter = (setter: (value: string) => void) => (value: string) => {
@@ -161,6 +181,11 @@ export default function PlanSelection() {
     () => new Set(cartItems.map((item) => item.id)),
     [cartItems],
   );
+
+  // Pagination Display
+  const startItem = total > 0 ? (page - 1) * pageSize + 1 : 0;
+
+  const endItem = Math.min(page * pageSize, total);
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -239,8 +264,8 @@ export default function PlanSelection() {
               <p className="text-sm text-slate-500">
                 รายการแผนประกัน{" "}
                 <span className="font-semibold text-slate-800">
-                  {plans.length
-                    ? `${(page - 1) * PAGE_SIZE + 1}-${(page - 1) * PAGE_SIZE + plans.length}`
+                  {plans.length > 0
+                    ? `${startItem}-${startItem + plans.length - 1}`
                     : "0"}
                 </span>{" "}
                 จาก {total}
@@ -314,11 +339,33 @@ export default function PlanSelection() {
 
             {/* Pagination */}
             {!loading && !error && total > 0 && (
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                {/* Per Page */}
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-slate-500">แสดงรายการ</span>
+
+                  <select
+                    value={pageSize}
+                    onChange={(e) => {
+                      setPageSize(Number(e.target.value));
+                      setPage(1);
+                    }}
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+                  >
+                    <option value={10}>10</option>
+                    <option value={20}>20</option>
+                    <option value={50}>50</option>
+                  </select>
+
+                  <span className="text-sm text-slate-500">รายการต่อหน้า</span>
+                </div>
+
+                {/* Page Info */}
                 <p className="text-xs text-slate-500">
-                  หน้า {page} จาก {totalPages}
+                  แสดง {startItem}-{endItem} จาก {total} รายการ
                 </p>
 
+                {/* Page Navigation */}
                 <div className="flex items-center gap-1">
                   <button
                     disabled={page <= 1}

@@ -119,7 +119,13 @@ export class PlansService {
 
     // 4. ดึงข้อมูลพร้อม Pagination
     const [plans, total] = await this.em.findAndCount(InsurancePlan, where, {
-      populate: ['insurer', 'category', 'coverages.coverage', 'premiums'],
+      populate: [
+        'insurer',
+        'category',
+        'coverages',
+        'coverages.coverage',
+        'premiums',
+      ],
       limit: per_page,
       offset,
       orderBy: {
