@@ -99,18 +99,6 @@ export default function Checkout() {
       navigate("/");
       return;
     }
-
-    const result = {
-      buyer,
-      plans: cartItems.map((plan) => ({
-        planId: plan.id,
-        insured: insuredByPlan[plan.id] ?? [],
-      })),
-    };
-
-    console.log("Checkout Data:", result);
-
-    // ขั้นตอนถัดไปเชื่อม Create Order API
   };
 
   return (
@@ -456,7 +444,7 @@ export default function Checkout() {
             <button
               type="submit"
               disabled={cartItems.length === 0}
-              className="rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               ยืนยันข้อมูลและดำเนินการต่อ
             </button>
