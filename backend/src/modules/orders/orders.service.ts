@@ -147,10 +147,11 @@ export class OrdersService {
 
   // Mask personal information
   private maskNationalId(nationalId: string): string {
-    return nationalId.replace(
-      /^(\d)-(\d{4})-(\d{5})-(\d{2})-(\d)$/,
+    const maskNationalId = nationalId.replace(
+      /^(\d)(\d{4})(\d{5})(\d{2})(\d)$/,
       '$1-xxxx-xxxxx-$4-$5',
     );
+    return maskNationalId;
   }
 
   private maskPhone(phone: string): string {
@@ -331,6 +332,12 @@ export class OrdersService {
           planName: plan.name,
           insurerName: plan.insurer.name,
           premiumSnapshot: orderItem.premiumSnapshot,
+          insuredPersons: itemDto.insuredPersons.map((person) => ({
+            nationalId: this.maskNationalId(person.nationalId),
+            firstName: person.firstName,
+            lastName: person.lastName,
+            dateOfBirth: person.dateOfBirth,
+          })),
         });
       }
 
