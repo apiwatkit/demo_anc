@@ -1,0 +1,30 @@
+$kind: http-request
+description: ""
+url: http://localhost:3000/api/admin/orders?paymentDateFrom=2026-12-01&paymentDateTo=2026-12-17&status=paid&search=ORD-fd7f6cc7&page=1&limit=10
+method: GET
+queryParams:
+  - key: paymentDateFrom
+    value: 2026-12-01
+    disabled: false
+    description: ""
+  - key: paymentDateTo
+    value: 2026-12-17
+    disabled: false
+    description: ""
+  - key: status
+    value: paid
+    disabled: false
+    description: ""
+  - key: search
+    value: ORD-fd7f6cc7
+    disabled: false
+    description: ""
+  - key: page
+    value: "1"
+    disabled: false
+    description: ""
+  - key: limit
+    value: "10"
+    disabled: false
+    description: ""
+order: 3000

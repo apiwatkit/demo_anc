@@ -1,0 +1,46 @@
+$kind: http-request
+description: ""
+url: http://localhost:3000/api/orders
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"buyerFirstName\": \"สมชาย\",\r
+
+    \  \"buyerLastName\": \"ใจดี\",\r
+
+    \  \"email\": \"somchai@example.com\",\r
+
+    \  \"phone\": \"0812345678\",\r
+
+    \  \"shippingAddress\": \"99/1 ถนนสุขุมวิท กรุงเทพฯ 10110\",\r
+
+    \  \"items\": [\r
+
+    \    {\r
+
+    \      \"planId\": 1,\r
+
+    \      \"insuredPersons\": [\r
+
+    \        {\r
+
+    \          \"firstName\": \"สมชาย\",\r
+
+    \          \"lastName\": \"ใจดี\",\r
+
+    \          \"dateOfBirth\": \"1990-01-15\",\r
+
+    \          \"nationalId\": \"1234567890123\"\r
+
+    \        }\r
+
+    \      ]\r
+
+    \    }\r
+
+    \  ]\r
+
+    }"
+order: 2000
