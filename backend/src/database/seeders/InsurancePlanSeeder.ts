@@ -9,7 +9,11 @@ export class InsurancePlanSeeder extends Seeder {
   async run(em: EntityManager): Promise<void> {
     const insurers = await em.find(Insurer, {
       name: {
-        $in: ['ประกัน A', 'ประกัน B', 'ประกัน C', 'ประกัน D'],
+        $in: [
+          'บริษัท เอไอเอ จำกัด',
+          'บริษัท เมืองไทยประกันภัย จำกัด',
+          'บริษัท กรุงเทพประกันภัย จำกัด',
+        ],
       },
     });
 
@@ -23,7 +27,11 @@ export class InsurancePlanSeeder extends Seeder {
       categories.map((category) => [category.code, category]),
     );
 
-    const requiredInsurers = ['ประกัน A', 'ประกัน B', 'ประกัน C', 'ประกัน D'];
+    const requiredInsurers = [
+      'บริษัท เอไอเอ จำกัด',
+      'บริษัท เมืองไทยประกันภัย จำกัด',
+      'บริษัท กรุงเทพประกันภัย จำกัด',
+    ];
 
     for (const name of requiredInsurers) {
       if (!insurerMap.has(name)) {
@@ -37,61 +45,67 @@ export class InsurancePlanSeeder extends Seeder {
     const healthCategory = categoryMap.get('HEALTH');
 
     if (!motorCategory || !healthCategory) {
-      throw new Error('Category not found. Please run CategorySeeder first.');
+      throw new Error(
+        'Category MOTOR or HEALTH not found. Please run CategorySeeder first.',
+      );
     }
+
+    const aia = insurerMap.get('บริษัท เอไอเอ จำกัด')!;
+    const muangThai = insurerMap.get('บริษัท เมืองไทยประกันภัย จำกัด')!;
+    const bangkok = insurerMap.get('บริษัท กรุงเทพประกันภัย จำกัด')!;
 
     const plans = [
       {
-        insurer: insurerMap.get('ประกัน A')!,
+        insurer: aia,
         category: motorCategory,
         planCode: 'MOTOR-001',
         name: 'ประกันภัยรถยนต์ชั้น 1',
         description: 'ประกันภัยรถยนต์ประเภท 1',
       },
       {
-        insurer: insurerMap.get('ประกัน B')!,
+        insurer: muangThai,
         category: motorCategory,
         planCode: 'MOTOR-002',
         name: 'ประกันภัยรถยนต์ชั้น 2+',
         description: 'ประกันภัยรถยนต์ประเภท 2 พลัส',
       },
       {
-        insurer: insurerMap.get('ประกัน C')!,
+        insurer: bangkok,
         category: motorCategory,
         planCode: 'MOTOR-003',
         name: 'ประกันภัยรถยนต์ชั้น 3+',
         description: 'ประกันภัยรถยนต์ประเภท 3 พลัส',
       },
       {
-        insurer: insurerMap.get('ประกัน D')!,
+        insurer: aia,
         category: motorCategory,
         planCode: 'MOTOR-004',
         name: 'ประกันภัยรถยนต์ชั้น 1 แบบประหยัด',
         description: 'ประกันภัยรถยนต์ประเภท 1 สำหรับผู้ต้องการเบี้ยประหยัด',
       },
       {
-        insurer: insurerMap.get('ประกัน A')!,
+        insurer: aia,
         category: healthCategory,
         planCode: 'HEALTH-001',
         name: 'ประกันสุขภาพเหมาจ่าย',
         description: 'ประกันสุขภาพแบบเหมาจ่ายค่ารักษาพยาบาล',
       },
       {
-        insurer: insurerMap.get('ประกัน B')!,
+        insurer: muangThai,
         category: healthCategory,
         planCode: 'HEALTH-002',
         name: 'ประกันสุขภาพผู้ป่วยใน',
         description: 'ประกันสุขภาพเน้นความคุ้มครองผู้ป่วยใน',
       },
       {
-        insurer: insurerMap.get('ประกัน C')!,
+        insurer: bangkok,
         category: healthCategory,
         planCode: 'HEALTH-003',
         name: 'ประกันสุขภาพครอบครัว',
         description: 'ประกันสุขภาพสำหรับสมาชิกในครอบครัว',
       },
       {
-        insurer: insurerMap.get('ประกัน D')!,
+        insurer: aia,
         category: healthCategory,
         planCode: 'HEALTH-004',
         name: 'ประกันสุขภาพแบบพื้นฐาน',

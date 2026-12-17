@@ -6,28 +6,16 @@ export class CategorySeeder extends Seeder {
   async run(em: EntityManager): Promise<void> {
     const categories = [
       {
-        code: 'LIFE',
-        name: 'ประกันชีวิต',
+        code: 'MOTOR',
+        name: 'ประกันภัยรถยนต์',
       },
       {
         code: 'HEALTH',
         name: 'ประกันสุขภาพ',
       },
       {
-        code: 'MOTOR',
-        name: 'ประกันภัยรถยนต์',
-      },
-      {
-        code: 'PA',
-        name: 'ประกันอุบัติเหตุส่วนบุคคล',
-      },
-      {
-        code: 'TRAVEL',
-        name: 'ประกันภัยการเดินทาง',
-      },
-      {
-        code: 'PROPERTY',
-        name: 'ประกันภัยทรัพย์สิน',
+        code: 'LIFE',
+        name: 'ประกันชีวิต',
       },
     ];
 

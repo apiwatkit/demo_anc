@@ -8,15 +8,7 @@ export class PlanPremiumSeeder extends Seeder {
   async run(em: EntityManager): Promise<void> {
     const plans = await em.find(InsurancePlan, {});
 
-    const findPlan = (planCode: string) => {
-      const plan = plans.find((item) => item.planCode === planCode);
-
-      if (!plan) {
-        throw new Error(`InsurancePlan not found: ${planCode}`);
-      }
-
-      return plan;
-    };
+    const planMap = new Map(plans.map((plan) => [plan.planCode, plan]));
 
     const premiums = [
       {
@@ -70,7 +62,13 @@ export class PlanPremiumSeeder extends Seeder {
     ];
 
     for (const item of premiums) {
-      const plan = findPlan(item.planCode);
+      const plan = planMap.get(item.planCode);
+
+      if (!plan) {
+        throw new Error(
+          `InsurancePlan ${item.planCode} not found. Please run InsurancePlanSeeder first.`,
+        );
+      }
 
       const exists = await em.findOne(PlanPremium, {
         plan,
