@@ -21,6 +21,9 @@ import { OrderStatus } from '@/enums';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { EntityManager } from '@mikro-orm/mysql';
 
+import { FilterQuery } from '@mikro-orm/core';
+import { AdminOrderQueryDto } from './dto/admin-order-query.dto';
+
 @Injectable()
 export class OrdersService {
   constructor(private readonly em: EntityManager) {}
@@ -343,6 +346,7 @@ export class OrdersService {
 
       // Update total premium
       order.totalPremium = this.formatMoney(orderTotal);
+      order.paidAt = orderedAt;
 
       await tx.flush();
 
@@ -363,5 +367,83 @@ export class OrdersService {
         items: responseItems,
       };
     });
+  }
+
+  // Find orders for admin
+  async findAdminOrders(query: AdminOrderQueryDto) {
+    const {
+      status,
+      paymentDateFrom,
+      paymentDateTo,
+      search,
+      page = 1,
+      limit = 10,
+    } = query;
+
+    const where: FilterQuery<Order> = {};
+
+    // Filter by order status
+    if (status) {
+      where.status = status as OrderStatus;
+    }
+
+    // Filter by payment date
+    if (paymentDateFrom || paymentDateTo) {
+      where.paidAt = {
+        ...(paymentDateFrom
+          ? { $gte: new Date(`${paymentDateFrom}T00:00:00.000Z`) }
+          : {}),
+        ...(paymentDateTo
+          ? {
+              $lt: new Date(
+                new Date(`${paymentDateTo}T00:00:00.000Z`).getTime() +
+                  24 * 60 * 60 * 1000,
+              ),
+            }
+          : {}),
+      };
+    }
+
+    // Search by order number or buyer name
+    if (search?.trim()) {
+      const keyword = search.trim();
+
+      where.$or = [
+        { orderNo: { $like: `%${keyword}%` } },
+        { buyerFirstName: { $like: `%${keyword}%` } },
+        { buyerLastName: { $like: `%${keyword}%` } },
+      ];
+    }
+
+    const [orders, total] = await this.em.findAndCount(Order, where, {
+      orderBy: {
+        orderedAt: 'DESC',
+      },
+      limit,
+      offset: (page - 1) * limit,
+    });
+
+    return {
+      data: orders.map((order) => ({
+        id: order.id,
+        orderNo: order.orderNo,
+        buyer: {
+          firstName: order.buyerFirstName,
+          lastName: order.buyerLastName,
+          email: order.email,
+          phone: this.maskPhone(order.phone),
+        },
+        status: order.status,
+        orderedAt: order.orderedAt,
+        paidAt: order.paidAt ?? null,
+        totalPremium: order.totalPremium,
+      })),
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
   }
 }
