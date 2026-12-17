@@ -8,4 +8,3 @@ export * from './order.entity';
 export * from './order-item.entity';
 export * from './insured.entity';
 export * from './insured-person.entity';
-export * from './order-status-history.entity';
