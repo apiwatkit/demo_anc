@@ -50,5 +50,5 @@ export default defineConfig({
     emit: 'ts',
   },
 
-  debug: true,
+  debug: false,
 });

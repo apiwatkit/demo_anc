@@ -7,9 +7,6 @@ import {
   ShoppingBag,
 } from "lucide-react";
 
-import Header from "../../components/layout/Header";
-import Footer from "../../components/layout/Footer";
-
 import { getAdminOrders } from "../../services/adminOrdersApi";
 import type { AdminOrder, AdminOrderQuery } from "../../types/admin-order";
 
